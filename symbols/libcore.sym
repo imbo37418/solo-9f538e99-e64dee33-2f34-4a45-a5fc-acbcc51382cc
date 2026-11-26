@@ -1,0 +1,8 @@
+MODULE Linux x86_64 00112233445566778899AABBCCDDEEFF0 libcore.so
+FILE 0 /build/core/init.c
+FILE 1 /build/core/tick.c
+FUNC 800 60 0 core_init
+800 60 10 0
+FUNC 900 20 0 core_tick
+900 20 4 1
+PUBLIC a00 0 core_version

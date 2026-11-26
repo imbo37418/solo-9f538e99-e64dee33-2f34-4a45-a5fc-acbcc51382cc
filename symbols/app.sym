@@ -1,0 +1,18 @@
+MODULE Linux x86_64 AA11BB22CC33DD44EE55FF66001122330 app
+FILE 0 /build/src/main.c
+FILE 1 /build/src/config.c
+FILE 2 /build/src/render.c
+FILE 3 /build/src/log.c
+FUNC 1000 50 0 main
+1000 18 12 0
+1018 38 24 0
+FUNC 1050 30 0 parse_config
+1050 10 6 1
+1060 20 9 1
+FUNC 2000 180 0 render_frame
+2000 c0 40 2
+20c0 c0 88 2
+FUNC 3000 40 0 log_helper
+3000 40 5 3
+PUBLIC 4000 0 _start
+STACK CFI INIT 1000 20 .cfa: $rsp 8 + .ra: .cfa -8 + ^

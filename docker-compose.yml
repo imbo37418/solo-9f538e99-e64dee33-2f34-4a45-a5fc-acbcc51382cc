@@ -1,0 +1,29 @@
+# 源端与隔离端各跑一个实例；隔离端刻意不挂源符号目录。
+services:
+  source:
+    build: .
+    container_name: handover-source
+    environment:
+      ROLE: source
+      SYMBOL_DIR: /symbols
+      DATA_DIR: /data
+    volumes:
+      - ./symbols:/symbols:ro   # 仅源端挂符号目录
+      - source-data:/data
+    ports:
+      - "8001:8000"             # http://localhost:8001/docs
+
+  isolated:
+    build: .
+    container_name: handover-isolated
+    environment:
+      ROLE: isolated
+      DATA_DIR: /data
+    volumes:
+      - isolated-data:/data     # 只存导入的交接件，无符号目录
+    ports:
+      - "8002:8000"             # http://localhost:8002/docs
+
+volumes:
+  source-data:
+  isolated-data:
