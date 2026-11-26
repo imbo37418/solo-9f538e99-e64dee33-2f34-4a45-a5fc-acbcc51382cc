@@ -55,7 +55,12 @@ class ProduceRequest(BaseModel):
     max_funcs: int = Field(..., ge=0,
                            description="源端可解析的 FUNC 条数上限")
     max_bytes: int = Field(..., gt=0,
-                           description="下载包字节上限")
+                           description="下载包字节上限（沿用原下载字节限额）")
+    include_cfi: bool = Field(False, description="是否把 Breakpad STACK CFI 一并制入交接件")
+    max_rules: Optional[int] = Field(
+        None, ge=1,
+        description="每帧可读的规则记录上限（include_cfi=true 时必填）；"
+                    "任一保留 CFI 块的记录条数（INIT+delta）超过它即不能出件")
 
     @model_validator(mode="after")
     def _check(self):
@@ -66,4 +71,43 @@ class ProduceRequest(BaseModel):
         for a, b in zip(mods, mods[1:]):
             if b.load_base < a.load_end:
                 raise ValueError("模块装载区间互相重叠")
+        if self.include_cfi and self.max_rules is None:
+            raise ValueError("include_cfi=true 时必须填写 max_rules（每帧可读规则记录上限）")
+        return self
+
+
+class StackWord(BaseModel):
+    address: int = Field(..., description="栈字所在绝对地址", examples=["0x7F800000"])
+    value: int = Field(..., description="该地址上的 64 位栈字", examples=["0x7F001065"])
+
+    @field_validator("address", "value", mode="before")
+    @classmethod
+    def _addr(cls, v):
+        n = parse_address(v)
+        if n > (1 << 64) - 1:
+            raise ValueError("栈地址/栈字必须为 64 位无符号值")
+        return n
+
+
+class UnwindRequest(BaseModel):
+    rip: int = Field(..., description="崩溃线程 RIP（首帧指令地址，绝对地址）",
+                     examples=["0x7F001020"])
+    rsp: int = Field(..., description="崩溃线程 RSP（首帧栈指针，绝对地址）",
+                     examples=["0x7F800000"])
+    stack_words: List[StackWord] = Field(
+        ..., min_length=1, description="按地址给出的 64 位栈字（解引用只认这些地址）")
+
+    @field_validator("rip", "rsp", mode="before")
+    @classmethod
+    def _addr(cls, v):
+        n = parse_address(v)
+        if n > (1 << 64) - 1:
+            raise ValueError("RIP/RSP 必须为 64 位无符号值")
+        return n
+
+    @model_validator(mode="after")
+    def _check(self):
+        addrs = [w.address for w in self.stack_words]
+        if len(addrs) != len(set(addrs)):
+            raise ValueError("栈字地址重复")
         return self

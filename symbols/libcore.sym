@@ -6,3 +6,6 @@ FUNC 800 60 0 core_init
 FUNC 900 20 0 core_tick
 900 20 4 1
 PUBLIC a00 0 core_version
+STACK CFI INIT 800 60 .cfa: $rsp 8 + .ra: .cfa -8 + ^
+STACK CFI 820 .cfa: $rsp 16 + .ra: .cfa -16 + ^
+STACK CFI 840 .cfa: $rsp 24 + .ra: .cfa -24 + ^

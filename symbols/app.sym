@@ -15,4 +15,10 @@ FUNC 2000 180 0 render_frame
 FUNC 3000 40 0 log_helper
 3000 40 5 3
 PUBLIC 4000 0 _start
-STACK CFI INIT 1000 20 .cfa: $rsp 8 + .ra: .cfa -8 + ^
+STACK CFI INIT 1000 50 .cfa: $rsp 8 + .ra: .cfa -8 + ^
+STACK CFI 1020 .cfa: $rsp 16 + .ra: .cfa -16 + ^
+STACK CFI INIT 1050 30 .cfa: $rsp 8 + .ra: .cfa -8 + ^
+STACK CFI 1060 .cfa: $rsp 8 + .ra: .cfa -8 + ^
+STACK CFI INIT 2000 180 .cfa: $rsp 8 + .ra: .cfa -8 + ^
+STACK CFI 2060 .cfa: $rsp 24 + .ra: .cfa -24 + ^
+STACK CFI INIT 3000 40 .cfa: $rsp 8 + .ra: .cfa -8 + ^
